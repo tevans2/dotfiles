@@ -54,3 +54,27 @@ _with_tint() {
 }
 ssh() { _with_tint ssh "$@"; }
 mosh() { _with_tint mosh "$@"; }
+
+# A Chromium window on Nimble's network through thinker's VPN (the Mac's own VPN and Tailscale
+# don't get on). Its own profile (~/.chromium-nimble) goes through an SSH SOCKS tunnel to thinker,
+# names included; the rest of the Mac is untouched.
+#   nimble-browser [url...]   open it (starts the tunnel if needed; warns if thinker's VPN is down)
+#   nimble-browser stop       close the tunnel
+nimble-browser() {
+  local port=${NIMBLE_SOCKS_PORT:-1080}
+  if [[ $1 == stop ]]; then
+    pkill -f "ssh .*-D (127.0.0.1:)?$port .*thinker" && print "nimble-browser: tunnel closed" \
+      || print "nimble-browser: no tunnel"
+    return
+  fi
+  # Reuse any tunnel already listening on the port (e.g. a hand-started `ssh -N -D 1080 thinker`)
+  if ! nc -z 127.0.0.1 $port 2>/dev/null; then
+    command ssh -f -N -D 127.0.0.1:$port -o ExitOnForwardFailure=yes \
+      -o ServerAliveInterval=30 -o ServerAliveCountMax=3 thinker || return
+  fi
+  command ssh -o ConnectTimeout=5 thinker nimble-env status 2>/dev/null | grep -q '^vpn  up' \
+    || print -u2 "nimble-browser: thinker's VPN is down: send 'vpn <code>' to the nimble ntfy topic"
+  open -na Chromium --args --user-data-dir="$HOME/.chromium-nimble" \
+    --proxy-server="socks5://127.0.0.1:$port" \
+    --host-resolver-rules="MAP * ~NOTFOUND , EXCLUDE 127.0.0.1" "$@"
+}
