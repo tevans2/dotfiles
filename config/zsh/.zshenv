@@ -46,6 +46,14 @@ export TF_CLI_CONFIG_FILE="$XDG_CONFIG_HOME/terraform/credentials.tfrc.json"
 # Cargo env
 [[ -f "$CARGO_HOME/env" ]] && . "$CARGO_HOME/env"
 
+# Nix on PATH. /etc/zshrc's hook adds it only once per process tree (__ETC_PROFILE_NIX_SOURCED), so a
+# child that inherits that flag but not the PATH (Claude's background sessions) never gets Nix back and
+# home-manager tools like doppler go missing. Add them whenever they're absent.
+for _p in /nix/var/nix/profiles/default/bin "$HOME/.nix-profile/bin"; do
+  [[ -d $_p && :$PATH: != *:$_p:* ]] && PATH="$_p:$PATH"
+done
+unset _p
+
 # home-manager session variables (Linux hosts)
 [[ -r "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh" ]] && . "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh"
 
