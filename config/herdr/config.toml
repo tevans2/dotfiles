@@ -22,9 +22,10 @@ previous_tab = ["prefix+p", "ctrl+shift+tab"]
 move_tab_previous = "prefix+<"
 move_tab_next = "prefix+>"
 
-# Ctrl+J / Ctrl+K: next / previous workspace; add Shift for the next / previous agent
-next_workspace = "ctrl+j"
-previous_workspace = "ctrl+k"
+# Ctrl+J / Ctrl+K: next / previous workspace, except in Neovim (ctrl-jk.sh, the [[keys.command]]s below).
+# Option+J / Option+K do it everywhere (Ghostty's macos-option-as-alt = left); Ctrl+Shift for agents.
+next_workspace = "alt+j"
+previous_workspace = "alt+k"
 next_agent = "ctrl+shift+j"
 previous_agent = "ctrl+shift+k"
 
@@ -47,6 +48,18 @@ resize_mode = "prefix+shift+r"
 
 # tmux: C-x kills the session
 close_workspace = ["prefix+shift+d", "prefix+ctrl+x"]
+
+[[keys.command]]
+key = "ctrl+j"
+type = "shell"
+command = "\"$HOME/dotfiles/config/herdr/ctrl-jk.sh\" next"
+description = "next workspace (Neovim keeps the key)"
+
+[[keys.command]]
+key = "ctrl+k"
+type = "shell"
+command = "\"$HOME/dotfiles/config/herdr/ctrl-jk.sh\" prev"
+description = "previous workspace (Neovim keeps the key)"
 
 # tmux: f floating shell
 [[keys.command]]
