@@ -20,11 +20,21 @@ awsp() {
   aws sts get-caller-identity
 }
 
+# Clearing keeps what was on screen in the scrollback. herdr erases the screen on ESC[2J instead of
+# saving it (Ghostty and tmux save it), so first scroll it all up into the history with blank lines.
+
 # Ctrl+L: snap current command to top without nuking terminal scrollback
 snap_to_top_widget() {
+  repeat $LINES print
   zle clear-screen
 }
 zle -N snap_to_top_widget
+
+# clear: the same, and never the ESC[3J that deletes the scrollback (`command clear` still does)
+clear() {
+  repeat ${LINES:-$(tput lines)} print
+  print -n '\e[H\e[2J'
+}
 
 # ssh/mosh to a server: tint the terminal in the server's colour while connected, so it never looks
 # like the Mac. Ghostty: the window background (OSC 11) and title; inside tmux: just this pane.
