@@ -38,6 +38,7 @@ in
 
   xdg.configFile = {
     "aerospace".source = link "aerospace";
+    "aerospace-swipe".source = link "aerospace-swipe";
     "ghostty".source = link "ghostty";
     "kitty".source = link "kitty";
     "sioyek".source = link "sioyek";

@@ -12,7 +12,7 @@ after-login-command = []
 after-startup-command = []
 
 # Start AeroSpace at login
-start-at-login = false
+start-at-login = true
 
 # Normalizations. See: https://nikitabobko.github.io/AeroSpace/guide#normalization
 enable-normalization-flatten-containers = true
@@ -213,11 +213,11 @@ automatically-unhide-macos-hidden-apps = true
 
 
 [[on-window-detected]]
-if.app-id = 'company.thebrowser.Browser'
+if.app-id = 'io.github.kylianmarceau.merlin'
 run = 'move-node-to-workspace 1'
 
 [[on-window-detected]]
-if.app-id = 'net.kovidgoyal.kitty'
+if.app-id = 'com.mitchellh.ghostty'
 run = 'move-node-to-workspace 2'
 
 [[on-window-detected]]
@@ -228,12 +228,17 @@ run = 'move-node-to-workspace D'
 if.app-id = 'com.todesktop.230313mzl4w4u92'
 run = 'move-node-to-workspace 3'
 
+# ntfy is a Safari web app; its id changes if the web app is recreated
 [[on-window-detected]]
-if.app-id = 'com.spotify.client'
+if.app-id = 'com.apple.Safari.WebApp.DE63E9A4-65DC-4B0B-9347-7BC5B07A2A38'
+run = 'move-node-to-workspace 3'
+
+[[on-window-detected]]
+if.app-id = 'rocks.spotifast.Spotifast'
 run = 'move-node-to-workspace S'
 
 [[on-window-detected]]
-if.app-id = 'net.whatsapp.WhatsApp'
+if.app-id = 'me.paolino.fastsapp'
 run = 'move-node-to-workspace A'
 
 
