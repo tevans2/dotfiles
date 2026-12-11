@@ -88,3 +88,39 @@ nimble-browser() {
     --proxy-server="socks5://127.0.0.1:$port" \
     --host-resolver-rules="MAP * ~NOTFOUND , EXCLUDE 127.0.0.1" "$@"
 }
+
+
+# thinker's Nimble AWS VPN (homelab modules/nixos/nimble-awsvpn.nix). Sign-in is SAML in this Mac's
+# browser: AWS sends the browser back to 127.0.0.1:35001, which this forwards to thinker.
+#   awsvpn        connect (opens the sign-in page, waits until connected)
+#   awsvpn off    disconnect
+#   awsvpn status
+awsvpn() {
+  local fwd="ssh -f -N -o ExitOnForwardFailure=yes -L 35001:127.0.0.1:35001 thinker" url="" i
+  case $1 in
+    off) command ssh thinker 'sudo -n "$(readlink -f "$(command -v nimble-awsvpn-stop)")"'; return ;;
+    status) command ssh thinker systemctl is-active nimble-awsvpn; return ;;
+  esac
+  pkill -f "$fwd" 2>/dev/null
+  command $=fwd || { print -u2 "awsvpn: can't forward port 35001 (quit the AWS VPN Client app, and disconnect it)"; return 1; }
+  command ssh thinker 'sudo -n "$(readlink -f "$(command -v nimble-awsvpn-start)")"' || { pkill -f "$fwd"; return 1; }
+  for i in {1..30}; do
+    url=$(command ssh thinker cat /run/nimble-awsvpn/url 2>/dev/null) && [[ -n $url ]] && break
+    sleep 2
+  done
+  if [[ -z $url ]]; then
+    print -u2 "awsvpn: no sign-in page; see: ssh thinker journalctl -u nimble-awsvpn -n 20"
+    pkill -f "$fwd"; return 1
+  fi
+  open "$url"
+  print "awsvpn: sign in in the browser…"
+  for i in {1..180}; do
+    case $(command ssh thinker systemctl is-active nimble-awsvpn 2>/dev/null) in
+      active) print "awsvpn: connected"; pkill -f "$fwd"; return 0 ;;
+      failed|inactive) print -u2 "awsvpn: failed; see: ssh thinker journalctl -u nimble-awsvpn -n 20"
+        pkill -f "$fwd"; return 1 ;;
+    esac
+    sleep 2
+  done
+  pkill -f "$fwd"; print -u2 "awsvpn: timed out"; return 1
+}
