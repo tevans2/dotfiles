@@ -19,11 +19,12 @@ tap "nikitabobko/tap"
 tap "openclaw/tap"
 tap "schpet/tap"
 tap "steipete/tap"
+tap "sylvanfranklin/raymarch"
 tap "tevans2/tilde", trusted: { casks: ["tilde"] }
 tap "webstonehq/tap"
 
 # Window management and input
-cask "raycast"
+cask "sylvanfranklin/raymarch/raymarch", trusted: true
 cask "nikitabobko/tap/aerospace", trusted: true
 cask "alt-tab"
 cask "jordanbaird-ice"
