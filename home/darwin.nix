@@ -39,6 +39,12 @@ in
   xdg.configFile = {
     "aerospace".source = link "aerospace";
     "aerospace-swipe".source = link "aerospace-swipe";
+    "raymarch".source = link "raymarch";
+    # Herdr.app writes its own files into ~/.config/herdr-app, so only ours are linked.
+    "herdr-app/keys.json".source = link "herdr-app/keys.json";
+    "herdr-app/layouts/zen.json".source = link "herdr-app/layouts/zen.json";
+    "herdr-app/themes/ghostty.json".source = link "herdr-app/themes/ghostty.json";
+    "herdr-app/mods/bonsai".source = link "herdr-app/mods/bonsai";
     "ghostty".source = link "ghostty";
     "kitty".source = link "kitty";
     "sioyek".source = link "sioyek";
