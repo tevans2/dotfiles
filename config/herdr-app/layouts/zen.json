@@ -7,7 +7,7 @@
     -100,
     -100
   ],
-  "background": "canvas",
+  "background": "#000000d9",
   "theme": "ghostty",
   "font": "JetBrains Mono",
   "font_size": 16,
@@ -29,14 +29,13 @@
       },
       "min": 44,
       "max": 480,
-      "background": "chrome",
       "resizable": false,
       "children": [
         {
           "id": "bonsai",
           "type": "block",
           "size": {
-            "px": 350
+            "px": 390
           },
           "window_drag": true,
           "content": {
@@ -109,7 +108,6 @@
                 "pane": {
                   "gap": 0,
                   "radius": 0,
-                  "background": "background",
                   "lone": false,
                   "border": {
                     "width": 1,
@@ -175,5 +173,12 @@
         }
       ]
     }
-  ]
+  ],
+  "window_blur": true,
+  "colors": {
+    "background": "#00000000",
+    "chrome": "#00000000",
+    "canvas": "#00000000"
+  },
+  "terminal_opacity": 0
 }

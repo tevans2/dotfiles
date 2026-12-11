@@ -9,7 +9,7 @@
 
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { agents, exec, run, theme, nextCommand, setBadge } from "herdr";
+import { agents, terminals, exec, run, theme, nextCommand, setBadge } from "herdr";
 
 const COLS = 44, ROWS = 30;            // the grid cbonsai draws into
 const LIFE = 30, MULT = 3;             // one grown tree, the same all day
@@ -68,9 +68,33 @@ function replay(out) {
   return lines.map(l => l.slice(ind).padEnd(w));
 }
 
-function neediest() {
-  return agents().filter(a => urgency[a.status])
-    .sort((a, b) => urgency[b.status] - urgency[a.status] || (b.since ?? 0) - (a.since ?? 0))[0] ?? null;
+// Every agent's state, including helpers (sub-agents) that have no pane of their own:
+// those aren't in agents(), so they come from terminals() and count for the
+// top-level agent they belong to, which is where a click takes you.
+// As the agents list does: a helper's error counts as blocked, its done as idle.
+function states() {
+  const list = agents();
+  const listed = new Map(list.map(a => [a.address, a]));
+  const terms = new Map(terminals().map(k => [k.address, k]));
+  const owner = addr => {
+    for (let k = terms.get(addr), n = 0; k && n < 20; k = terms.get(k.parent), n++)
+      if (listed.has(k.address)) return listed.get(k.address);
+    return listed.get(addr) ?? null;
+  };
+  const out = list.map(a => ({ status: a.status, target: a.address, space: a.space_name, since: a.since ?? 0 }));
+  for (const k of terms.values()) {
+    if (!k.parent || k.state !== "live" || listed.has(k.address)) continue;
+    const status = k.status === "error" ? "blocked" : k.status === "done" ? "idle" : k.status;
+    const a = owner(k.parent);
+    if (a && (status === "blocked" || status === "working"))
+      out.push({ status, target: a.address, space: a.space_name, since: a.since ?? 0 });
+  }
+  return out;
+}
+
+function neediest(all = states()) {
+  return all.filter(a => urgency[a.status])
+    .sort((a, b) => urgency[b.status] - urgency[a.status] || b.since - a.since)[0] ?? null;
 }
 
 const nb = s => s.replaceAll(" ", " ");
@@ -101,7 +125,7 @@ export default class Bonsai extends View {
     });
   }
 
-  go() { const a = neediest(); if (a) run("agent.focus", { terminal: a.address }); }
+  go() { const a = neediest(); if (a) run("agent.focus", { terminal: a.target }); }
 
   // One cell's look: what it shows, its colour, and any native motion.
   tree(state) {
@@ -156,16 +180,16 @@ export default class Bonsai extends View {
   render(cx) {
     const t = theme();
     this.draw(cx);
-    const all = agents();
+    const all = states();
     const count = s => all.filter(a => a.status === s).length;
     const state = { working: count("working"), done: count("done"), blocked: count("blocked") };
     state.awake = state.working + state.done + state.blocked > 0;
     setBadge(state.blocked ? String(state.blocked) : null);
 
     // One quiet line for whoever needs you most.
-    const need = neediest();
-    const say = need?.status === "blocked" ? [`${need.space_name} needs you`, C.red]
-      : need?.status === "done" ? [`${need.space_name} finished`, C.bloom]
+    const need = neediest(all);
+    const say = need?.status === "blocked" ? [`${need.space} needs you`, C.red]
+      : need?.status === "done" ? [`${need.space} finished`, C.bloom]
       : state.working ? [`${state.working} working`, t.dim] : ["", t.dim];
 
     const art = this.lines
