@@ -1,0 +1,16 @@
+{
+  "name": "tate-local",
+  "owner": {
+    "name": "tate"
+  },
+  "metadata": {
+    "description": "Local copies of Claude Code plugins, changed to suit this setup"
+  },
+  "plugins": [
+    {
+      "name": "cache-guard",
+      "source": "./plugins/cache-guard",
+      "description": "agulhas-labs/claude-plugins cache-guard 1.5.0 without its band: the hold-back and `handoff` stay, the footer's Cache TTL Timer shows the cache"
+    }
+  ]
+}
