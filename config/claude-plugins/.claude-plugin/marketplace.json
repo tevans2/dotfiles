@@ -11,6 +11,16 @@
       "name": "cache-guard",
       "source": "./plugins/cache-guard",
       "description": "agulhas-labs/claude-plugins cache-guard 1.5.0 without its band: the hold-back and `handoff` stay, the footer's Cache TTL Timer shows the cache"
+    },
+    {
+      "name": "lenadweb-usage-meter",
+      "source": "./plugins/usage-meter",
+      "description": "lenadweb usage-meter 0.1.0 that keeps the rest of the footer (Claude Code's mode labels and other plugins, such as Cache TTL Timer) instead of replacing it"
+    },
+    {
+      "name": "cache-ttl-timer",
+      "source": "./plugins/cache-ttl-timer",
+      "description": "wqggsey cache-ttl-timer 1.0.2 that keeps the rest of the footer (such as Usage Meter's bars) even when there are no mode labels"
     }
   ]
 }
